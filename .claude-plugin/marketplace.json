@@ -1,0 +1,11 @@
+{
+  "name": "safe-migrations",
+  "owner": { "name": "nathanmartel21" },
+  "plugins": [
+    {
+      "name": "safe-migrations",
+      "source": "./",
+      "description": "Zero-downtime database migrations: skill + PostgreSQL migration linter + Docker lock probe."
+    }
+  ]
+}

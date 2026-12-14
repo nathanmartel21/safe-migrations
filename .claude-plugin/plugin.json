@@ -1,0 +1,10 @@
+{
+  "name": "safe-migrations",
+  "version": "1.0.0",
+  "description": "Zero-downtime database migrations for Claude Code: a skill, a PostgreSQL migration linter and a Docker lock probe that stop your agent from shipping migrations that lock production.",
+  "author": { "name": "nathanmartel21" },
+  "homepage": "https://github.com/nathanmartel21/safe-migrations",
+  "repository": "https://github.com/nathanmartel21/safe-migrations",
+  "license": "MIT",
+  "keywords": ["postgresql", "mysql", "migrations", "zero-downtime", "database", "schema", "ddl", "locks"]
+}
