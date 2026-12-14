@@ -233,6 +233,7 @@ class Statement:
     raw: str          # original text (with comments)
     clean: str        # comments removed, string literals emptied, whitespace collapsed
     comments: str     # comments in or immediately before the statement
+    code: str = ""    # comments removed, literals kept, whitespace collapsed (for display)
 
 
 _DOLLAR = re.compile(r"\$([A-Za-z_][A-Za-z0-9_]*)?\$")
@@ -245,17 +246,19 @@ def split_statements(sql: str) -> List[Statement]:
     line = 1
     raw: List[str] = []
     clean: List[str] = []
+    code: List[str] = []
     comments: List[str] = []
     start_line: Optional[int] = None
 
     def flush():
-        nonlocal raw, clean, comments, start_line
+        nonlocal raw, clean, code, comments, start_line
         c = re.sub(r"\s+", " ", "".join(clean)).strip()
         if c:
             stmts.append(Statement(len(stmts) + 1, start_line or line,
-                                   "".join(raw).strip(), c, "\n".join(comments)))
+                                   "".join(raw).strip(), c, "\n".join(comments),
+                                   re.sub(r"\s+", " ", "".join(code)).strip()))
             comments = []
-        raw, clean, start_line = [], [], None
+        raw, clean, code, start_line = [], [], [], None
 
     at_line_start = True
     while i < n:
@@ -271,6 +274,7 @@ def split_statements(sql: str) -> List[Statement]:
             at_line_start = True
             raw.append(ch)
             clean.append(" ")
+            code.append(" ")
             i += 1
             continue
         if not ch.isspace():
@@ -300,6 +304,7 @@ def split_statements(sql: str) -> List[Statement]:
             raw.append(text)
             line += text.count("\n")
             clean.append(" ")
+            code.append(" ")
             i = j
             continue
         if start_line is None and not ch.isspace() and ch != ";":
@@ -320,6 +325,7 @@ def split_statements(sql: str) -> List[Statement]:
             text = sql[i:j + 1]
             raw.append(text)
             clean.append("''")
+            code.append(text)
             line += text.count("\n")
             i = j + 1
             continue
@@ -330,6 +336,7 @@ def split_statements(sql: str) -> List[Statement]:
             text = sql[i:j + 1]
             raw.append(text)
             clean.append(text)
+            code.append(text)
             i = j + 1
             continue
         # dollar quote
@@ -342,6 +349,7 @@ def split_statements(sql: str) -> List[Statement]:
                 text = sql[i:j]
                 raw.append(text)
                 clean.append("$$...$$")
+                code.append(text)
                 line += text.count("\n")
                 i = j
                 continue
@@ -351,6 +359,7 @@ def split_statements(sql: str) -> List[Statement]:
             continue
         raw.append(ch)
         clean.append(ch)
+        code.append(ch)
         i += 1
     flush()
     return stmts
@@ -488,7 +497,8 @@ def lint_sql(sql: str, filename: str = "<stdin>", pg_version: int = 16,
                 return
             r = RULES[rule]
             msg = r["why"] + (f" {extra}" if extra else "")
-            excerpt = c if len(c) <= 160 else c[:157] + "..."
+            shown = st.code or c
+            excerpt = shown if len(shown) <= 160 else shown[:157] + "..."
             findings.append(Finding(filename, st.line, rule, r["name"], severity or r["severity"],
                                     table, excerpt, msg, r["fix"], r["ref"]))
 
