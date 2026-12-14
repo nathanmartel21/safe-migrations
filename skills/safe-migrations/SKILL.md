@@ -1,6 +1,6 @@
 ---
 name: safe-migrations
-description: Write, review and fix database schema migrations so they never lock or break production (zero-downtime PostgreSQL, also MySQL). Use this skill whenever a task creates, edits, reviews or runs a migration or any DDL - adding/dropping/renaming a column or table, adding an index, a NOT NULL, a foreign key, a unique or check constraint, changing a column type, backfilling data - in raw SQL or through an ORM or migration tool (Rails, Django, Prisma, Alembic, Knex, TypeORM, Drizzle, Sequelize, Laravel, Ecto, EF Core, Flyway, Liquibase, golang-migrate, dbmate, sqitch). Use it even when the user never says "downtime", "lock" or "production": an innocent "add an index on orders.customer_id" or "rename this field" is exactly when it matters.
+description: Write, review and fix database schema migrations so they never lock or break production (zero-downtime PostgreSQL, also MySQL). Use this skill whenever a task creates, edits, reviews or runs a migration or any DDL - adding/dropping/renaming a column or table, adding an index, a NOT NULL, a foreign key, a unique or check constraint, changing a column type, backfilling data - in raw SQL or through an ORM or migration tool (Rails, Django, Prisma, Alembic, Knex, TypeORM, Drizzle, Sequelize, Laravel, Ecto, EF Core, Flyway, Liquibase, golang-migrate, dbmate, sqitch). Use it even when the user never says "downtime", "lock" or "production" - an innocent "add an index on orders.customer_id" or "rename this field" is exactly when it matters.
 ---
 
 # Safe migrations
