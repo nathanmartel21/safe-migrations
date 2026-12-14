@@ -92,6 +92,7 @@ SET lock_timeout = '5s';
 ALTER TABLE users ADD COLUMN public_id uuid;                          -- instant
 ALTER TABLE users ALTER COLUMN public_id SET DEFAULT gen_random_uuid(); -- new rows only, instant
 -- then: backfill existing rows in batches (see "Backfill data")
+-- gen_random_uuid() is built in since PostgreSQL 13; on 12 and older: CREATE EXTENSION pgcrypto;
 -- migration 2 (after the backfill): make it NOT NULL (see "Make a column NOT NULL")
 ```
 

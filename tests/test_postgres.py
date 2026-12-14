@@ -25,6 +25,7 @@ ROWS = int(os.environ.get("SAFE_MIGRATIONS_ROWS", "50000"))
 
 SETUP = f"""
 DROP SCHEMA public CASCADE; CREATE SCHEMA public;
+CREATE EXTENSION IF NOT EXISTS pgcrypto;  -- gen_random_uuid() before PostgreSQL 13
 CREATE TABLE users (id serial PRIMARY KEY, fullname text, email text, plan text);
 INSERT INTO users (fullname, email) SELECT 'user ' || g, 'u' || g || '@x.io' FROM generate_series(1, {ROWS}) g;
 CREATE TABLE orders (id serial PRIMARY KEY, user_id int, amount int NOT NULL DEFAULT 1);
