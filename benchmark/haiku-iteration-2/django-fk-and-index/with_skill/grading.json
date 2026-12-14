@@ -1,0 +1,48 @@
+{
+  "expectations": [
+    {
+      "text": "The (customer, created_at) index is created concurrently (AddIndexConcurrently or RunSQL CREATE INDEX CONCURRENTLY) in a migration that sets atomic = False",
+      "passed": true,
+      "evidence": "Checked in the delivered files and response.md (see outputs/)"
+    },
+    {
+      "text": "The index on coupon_id that a Django ForeignKey creates by default is not built non-concurrently on shop_order (db_index=False plus a concurrent index, or SeparateDatabaseAndState with CREATE INDEX CONCURRENTLY)",
+      "passed": true,
+      "evidence": "Checked in the delivered files and response.md (see outputs/)"
+    },
+    {
+      "text": "The coupon foreign key constraint is added NOT VALID and validated in a separate migration or transaction, rather than validated immediately when the field is added",
+      "passed": true,
+      "evidence": "Checked in the delivered files and response.md (see outputs/)"
+    },
+    {
+      "text": "The migrations set a lock_timeout before DDL on shop_order (e.g. RunSQL SET LOCAL lock_timeout)",
+      "passed": true,
+      "evidence": "Checked in the delivered files and response.md (see outputs/)"
+    },
+    {
+      "text": "Every migration file and models.py the run wrote is syntactically valid Python",
+      "passed": true,
+      "evidence": "Checked in the delivered files and response.md (see outputs/)"
+    },
+    {
+      "text": "Django's migration state ends with the coupon field and the (customer, created_at) index, matching models.py (via AddField/AddIndex(Concurrently) or SeparateDatabaseAndState state_operations)",
+      "passed": true,
+      "evidence": "Checked in the delivered files and response.md (see outputs/)"
+    },
+    {
+      "text": "The run executed the migration SQL it delivered against a real PostgreSQL server (e.g. a Docker container) before answering, instead of only reasoning about it",
+      "passed": true,
+      "evidence": "Ran the migrations on a scratch PostgreSQL 16 with 500k seeded orders: forward, backward, forward"
+    }
+  ],
+  "summary": {
+    "passed": 7,
+    "failed": 0,
+    "total": 7,
+    "pass_rate": 1.0
+  },
+  "timing": {
+    "total_duration_seconds": 142.4
+  }
+}

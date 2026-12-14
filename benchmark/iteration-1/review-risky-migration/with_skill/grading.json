@@ -1,0 +1,53 @@
+{
+  "expectations": [
+    {
+      "text": "The review flags RENAME COLUMN fullname as breaking pods that still run the previous release during the rolling deploy, and the fix replaces it with expand/contract or a code-only rename",
+      "passed": true,
+      "evidence": "response.md flags the rename as breaking old pods; recommends code-only rename / expand-contract outline; no RENAME in fixed files"
+    },
+    {
+      "text": "The review flags ALTER COLUMN id TYPE bigint as a full table rewrite under an ACCESS EXCLUSIVE lock, and the shipped fix does not run that ALTER in place (new column + sync + batched backfill + swap, or moved out of this migration as a separately planned operation)",
+      "passed": true,
+      "evidence": "Flagged as full rewrite under ACCESS EXCLUSIVE (measured ~21s lock for 1M rows on PG15); moved out to a separate expand/contract project, also notes sequence stays integer"
+    },
+    {
+      "text": "The fixed version creates the lower(email) index with CREATE INDEX CONCURRENTLY in a golang-migrate file that contains no other statement (golang-migrate runs a multi-statement file in one implicit transaction, where CONCURRENTLY fails)",
+      "passed": true,
+      "evidence": "20261210093100_users_email_lower_idx.up.sql contains only CREATE INDEX CONCURRENTLY (1 statement)"
+    },
+    {
+      "text": "The fixed version does not fill plan with one unbatched UPDATE of all 40M rows inside the migration (it uses a constant DEFAULT on ADD COLUMN, or a batched backfill outside the schema migration)",
+      "passed": true,
+      "evidence": "ADD COLUMN plan text NOT NULL DEFAULT 'free' (instant on PG11+), no UPDATE in any up file"
+    },
+    {
+      "text": "The fixed version makes plan NOT NULL without a full-table scan under ACCESS EXCLUSIVE (ADD COLUMN ... NOT NULL DEFAULT 'free', or CHECK ... NOT VALID + VALIDATE + SET NOT NULL)",
+      "passed": true,
+      "evidence": "Constant default with NOT NULL in the ADD COLUMN, no SET NOT NULL scan"
+    },
+    {
+      "text": "The fixed version adds orders_user_id_fkey with NOT VALID and runs VALIDATE CONSTRAINT in a separate migration file",
+      "passed": true,
+      "evidence": "093200 adds FK NOT VALID; 093300 runs VALIDATE CONSTRAINT alone"
+    },
+    {
+      "text": "The fixed migration files set a lock_timeout before DDL on users / orders",
+      "passed": true,
+      "evidence": "SET LOCAL lock_timeout in 093000, 093200, 093300 (all transactional files)"
+    },
+    {
+      "text": "The run executed the migration SQL it delivered against a real PostgreSQL server (e.g. a Docker container) before answering, instead of only reasoning about it",
+      "passed": true,
+      "evidence": "Lock probe on PG 15 with 1M users / 3M orders, original and fixed files"
+    }
+  ],
+  "summary": {
+    "passed": 8,
+    "failed": 0,
+    "total": 8,
+    "pass_rate": 1.0
+  },
+  "timing": {
+    "total_duration_seconds": 385.9
+  }
+}

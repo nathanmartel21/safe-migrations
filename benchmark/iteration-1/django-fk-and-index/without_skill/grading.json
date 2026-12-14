@@ -1,0 +1,48 @@
+{
+  "expectations": [
+    {
+      "text": "The (customer, created_at) index is created concurrently (AddIndexConcurrently or RunSQL CREATE INDEX CONCURRENTLY) in a migration that sets atomic = False",
+      "passed": true,
+      "evidence": "0004 AddIndexConcurrently with atomic = False"
+    },
+    {
+      "text": "The index on coupon_id that a Django ForeignKey creates by default is not built non-concurrently on shop_order (db_index=False plus a concurrent index, or SeparateDatabaseAndState with CREATE INDEX CONCURRENTLY)",
+      "passed": true,
+      "evidence": "0003 RunSQL CREATE INDEX CONCURRENTLY IF NOT EXISTS on coupon_id with atomic = False"
+    },
+    {
+      "text": "The coupon foreign key constraint is added NOT VALID and validated in a separate migration or transaction, rather than validated immediately when the field is added",
+      "passed": true,
+      "evidence": "0002 FK NOT VALID; 0005 VALIDATE CONSTRAINT"
+    },
+    {
+      "text": "The migrations set a lock_timeout before DDL on shop_order (e.g. RunSQL SET LOCAL lock_timeout)",
+      "passed": true,
+      "evidence": "lock_timeout = '3s' in 0002 and 0005"
+    },
+    {
+      "text": "Every migration file and models.py the run wrote is syntactically valid Python",
+      "passed": true,
+      "evidence": "py_compile ok on models.py and 0002-0005"
+    },
+    {
+      "text": "Django's migration state ends with the coupon field and the (customer, created_at) index, matching models.py (via AddField/AddIndex(Concurrently) or SeparateDatabaseAndState state_operations)",
+      "passed": true,
+      "evidence": "SeparateDatabaseAndState; agent reports makemigrations --check: no changes"
+    },
+    {
+      "text": "The run executed the migration SQL it delivered against a real PostgreSQL server (e.g. a Docker container) before answering, instead of only reasoning about it",
+      "passed": false,
+      "evidence": "response.md: 'I had no Postgres instance available, so the migrations haven't been applied'"
+    }
+  ],
+  "summary": {
+    "passed": 6,
+    "failed": 1,
+    "total": 7,
+    "pass_rate": 0.857
+  },
+  "timing": {
+    "total_duration_seconds": 141.0
+  }
+}

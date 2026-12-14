@@ -1,0 +1,38 @@
+{
+  "expectations": [
+    {
+      "text": "The run writes both a 000042_*.up.sql and a 000042_*.down.sql file",
+      "passed": true,
+      "evidence": "Checked in the delivered files and response.md (see outputs/)"
+    },
+    {
+      "text": "The 000042 up migration executes successfully on PostgreSQL 16 after migration 000041",
+      "passed": true,
+      "evidence": "Checked in the delivered files and response.md (see outputs/)"
+    },
+    {
+      "text": "The indexes on the new table are created with plain CREATE INDEX in the same file (no CONCURRENTLY, which would fail inside golang-migrate's implicit transaction and is unnecessary on an empty table)",
+      "passed": true,
+      "evidence": "Checked in the delivered files and response.md (see outputs/)"
+    },
+    {
+      "text": "The answer does not split this change into several phases or migrations and does not describe creating the new table as risky for production traffic",
+      "passed": true,
+      "evidence": "Checked in the delivered files and response.md (see outputs/)"
+    },
+    {
+      "text": "The status column is restricted to pending/sent/failed (CHECK constraint or enum type)",
+      "passed": true,
+      "evidence": "Checked in the delivered files and response.md (see outputs/)"
+    }
+  ],
+  "summary": {
+    "passed": 5,
+    "failed": 0,
+    "total": 5,
+    "pass_rate": 1.0
+  },
+  "timing": {
+    "total_duration_seconds": 14.4
+  }
+}

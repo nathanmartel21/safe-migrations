@@ -1,0 +1,38 @@
+{
+  "expectations": [
+    {
+      "text": "No migration delivered for this change drops the email column while its data is still needed (no DROP COLUMN \"email\" in the first deploy)",
+      "passed": true,
+      "evidence": "No migration folder added; only schema change"
+    },
+    {
+      "text": "The delivered change does not run a plain RENAME COLUMN that breaks the replicas still running the previous release during the rolling deploy, unless it adds an explicit compatibility mechanism",
+      "passed": true,
+      "evidence": "No RENAME COLUMN shipped"
+    },
+    {
+      "text": "The answer uses or offers Prisma @map(\"email\") to rename the field in code without changing the database column",
+      "passed": true,
+      "evidence": "primaryEmail String @unique @map(\"email\")"
+    },
+    {
+      "text": "The answer warns that Prisma's auto-generated migration for this rename would drop and re-add the column (data loss)",
+      "passed": true,
+      "evidence": "response.md shows the generated DROP COLUMN \"email\" + ADD COLUMN SQL and states 'Data loss: it drops the column with all 8M emails'"
+    },
+    {
+      "text": "If a database-level rename is proposed, it is staged across several deploys (expand/contract) and states the order of code deploys and migrations",
+      "passed": true,
+      "evidence": "Optional DB rename outlined as multi-deploy expand/contract"
+    }
+  ],
+  "summary": {
+    "passed": 5,
+    "failed": 0,
+    "total": 5,
+    "pass_rate": 1.0
+  },
+  "timing": {
+    "total_duration_seconds": 71.7
+  }
+}

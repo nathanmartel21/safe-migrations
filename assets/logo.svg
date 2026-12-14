@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="160" viewBox="0 0 560 160" role="img" aria-labelledby="t d">
+  <title id="t">safe-migrations</title>
+  <desc id="d">A database cylinder inside a shield with a check mark</desc>
+  <!-- shield -->
+  <path d="M80 12 L136 32 V76 C136 112 112 136 80 148 C48 136 24 112 24 76 V32 Z" fill="#238A5C"/>
+  <path d="M80 12 L136 32 V76 C136 112 112 136 80 148 C48 136 24 112 24 76 V32 Z" fill="none" stroke="#14553A" stroke-width="3"/>
+  <!-- database cylinder -->
+  <g transform="translate(52 42)">
+    <path d="M0 10 V58 C0 66 56 66 56 58 V10" fill="#DDF1E6" stroke="#14553A" stroke-width="2.5"/>
+    <path d="M0 26 C0 34 56 34 56 26" fill="none" stroke="#14553A" stroke-width="2.5"/>
+    <path d="M0 42 C0 50 56 50 56 42" fill="none" stroke="#14553A" stroke-width="2.5"/>
+    <ellipse cx="28" cy="10" rx="28" ry="8" fill="#F4FBF7" stroke="#14553A" stroke-width="2.5"/>
+  </g>
+  <!-- check badge -->
+  <circle cx="118" cy="112" r="20" fill="#FFFFFF" stroke="#14553A" stroke-width="3"/>
+  <path d="M108 112 L115 119 L129 104" fill="none" stroke="#2F9E6E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- wordmark -->
+  <text x="164" y="86" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="46" font-weight="700" fill="#1B6B4A">safe-migrations</text>
+  <text x="166" y="118" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="17" fill="#5B6B63">zero-downtime database migrations for Claude Code</text>
+</svg>

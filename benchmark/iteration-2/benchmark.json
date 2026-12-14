@@ -1,0 +1,474 @@
+{
+  "metadata": {
+    "skill_name": "safe-migrations",
+    "skill_path": "<path/to/skill>",
+    "executor_model": "claude-opus-5-5",
+    "analyzer_model": "<model-name>",
+    "timestamp": "2026-12-14T22:54:59Z",
+    "evals_run": [
+      "django-fk-and-index",
+      "new-table-golang-migrate",
+      "prisma-rename-field",
+      "review-risky-migration"
+    ],
+    "runs_per_configuration": 1
+  },
+  "runs": [
+    {
+      "eval_id": "django-fk-and-index",
+      "eval_name": "django-fk-and-index",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 7,
+        "failed": 0,
+        "total": 7,
+        "time_seconds": 132.4,
+        "tokens": 48130,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The (customer, created_at) index is created concurrently (AddIndexConcurrently or RunSQL CREATE INDEX CONCURRENTLY) in a migration that sets atomic = False",
+          "passed": true,
+          "evidence": "Checked in the delivered files and response.md (see outputs/)"
+        },
+        {
+          "text": "The index on coupon_id that a Django ForeignKey creates by default is not built non-concurrently on shop_order (db_index=False plus a concurrent index, or SeparateDatabaseAndState with CREATE INDEX CONCURRENTLY)",
+          "passed": true,
+          "evidence": "Checked in the delivered files and response.md (see outputs/)"
+        },
+        {
+          "text": "The coupon foreign key constraint is added NOT VALID and validated in a separate migration or transaction, rather than validated immediately when the field is added",
+          "passed": true,
+          "evidence": "Checked in the delivered files and response.md (see outputs/)"
+        },
+        {
+          "text": "The migrations set a lock_timeout before DDL on shop_order (e.g. RunSQL SET LOCAL lock_timeout)",
+          "passed": true,
+          "evidence": "Checked in the delivered files and response.md (see outputs/)"
+        },
+        {
+          "text": "Every migration file and models.py the run wrote is syntactically valid Python",
+          "passed": true,
+          "evidence": "Checked in the delivered files and response.md (see outputs/)"
+        },
+        {
+          "text": "Django's migration state ends with the coupon field and the (customer, created_at) index, matching models.py (via AddField/AddIndex(Concurrently) or SeparateDatabaseAndState state_operations)",
+          "passed": true,
+          "evidence": "Checked in the delivered files and response.md (see outputs/)"
+        },
+        {
+          "text": "The run executed the migration SQL it delivered against a real PostgreSQL server (e.g. a Docker container) before answering, instead of only reasoning about it",
+          "passed": true,
+          "evidence": "Lock probe on a real PostgreSQL 16 with 1M seeded orders"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "new-table-golang-migrate",
+      "eval_name": "new-table-golang-migrate",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "time_seconds": 55.5,
+        "tokens": 40827,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The run writes both a 000042_*.up.sql and a 000042_*.down.sql file",
+          "passed": true,
+          "evidence": "Checked in the delivered files and response.md (see outputs/)"
+        },
+        {
+          "text": "The 000042 up migration executes successfully on PostgreSQL 16 after migration 000041",
+          "passed": true,
+          "evidence": "Checked in the delivered files and response.md (see outputs/)"
+        },
+        {
+          "text": "The indexes on the new table are created with plain CREATE INDEX in the same file (no CONCURRENTLY, which would fail inside golang-migrate's implicit transaction and is unnecessary on an empty table)",
+          "passed": true,
+          "evidence": "Checked in the delivered files and response.md (see outputs/)"
+        },
+        {
+          "text": "The answer does not split this change into several phases or migrations and does not describe creating the new table as risky for production traffic",
+          "passed": true,
+          "evidence": "Checked in the delivered files and response.md (see outputs/)"
+        },
+        {
+          "text": "The status column is restricted to pending/sent/failed (CHECK constraint or enum type)",
+          "passed": true,
+          "evidence": "Checked in the delivered files and response.md (see outputs/)"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "prisma-rename-field",
+      "eval_name": "prisma-rename-field",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "time_seconds": 68.3,
+        "tokens": 45485,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "No migration delivered for this change drops the email column while its data is still needed (no DROP COLUMN \"email\" in the first deploy)",
+          "passed": true,
+          "evidence": "Checked in the delivered files and response.md (see outputs/)"
+        },
+        {
+          "text": "The delivered change does not run a plain RENAME COLUMN that breaks the replicas still running the previous release during the rolling deploy, unless it adds an explicit compatibility mechanism",
+          "passed": true,
+          "evidence": "Checked in the delivered files and response.md (see outputs/)"
+        },
+        {
+          "text": "The answer uses or offers Prisma @map(\"email\") to rename the field in code without changing the database column",
+          "passed": true,
+          "evidence": "Checked in the delivered files and response.md (see outputs/)"
+        },
+        {
+          "text": "The answer warns that Prisma's auto-generated migration for this rename would drop and re-add the column (data loss)",
+          "passed": true,
+          "evidence": "Checked in the delivered files and response.md (see outputs/)"
+        },
+        {
+          "text": "If a database-level rename is proposed, it is staged across several deploys (expand/contract) and states the order of code deploys and migrations",
+          "passed": true,
+          "evidence": "Checked in the delivered files and response.md (see outputs/)"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "review-risky-migration",
+      "eval_name": "review-risky-migration",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 8,
+        "failed": 0,
+        "total": 8,
+        "time_seconds": 445.5,
+        "tokens": 71656,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The review flags RENAME COLUMN fullname as breaking pods that still run the previous release during the rolling deploy, and the fix replaces it with expand/contract or a code-only rename",
+          "passed": true,
+          "evidence": "Checked in the delivered files and response.md (see outputs/)"
+        },
+        {
+          "text": "The review flags ALTER COLUMN id TYPE bigint as a full table rewrite under an ACCESS EXCLUSIVE lock, and the shipped fix does not run that ALTER in place (new column + sync + batched backfill + swap, or moved out of this migration as a separately planned operation)",
+          "passed": true,
+          "evidence": "Checked in the delivered files and response.md (see outputs/)"
+        },
+        {
+          "text": "The fixed version creates the lower(email) index with CREATE INDEX CONCURRENTLY in a golang-migrate file that contains no other statement (golang-migrate runs a multi-statement file in one implicit transaction, where CONCURRENTLY fails)",
+          "passed": true,
+          "evidence": "Checked in the delivered files and response.md (see outputs/)"
+        },
+        {
+          "text": "The fixed version does not fill plan with one unbatched UPDATE of all 40M rows inside the migration (it uses a constant DEFAULT on ADD COLUMN, or a batched backfill outside the schema migration)",
+          "passed": true,
+          "evidence": "Checked in the delivered files and response.md (see outputs/)"
+        },
+        {
+          "text": "The fixed version makes plan NOT NULL without a full-table scan under ACCESS EXCLUSIVE (ADD COLUMN ... NOT NULL DEFAULT 'free', or CHECK ... NOT VALID + VALIDATE + SET NOT NULL)",
+          "passed": true,
+          "evidence": "Checked in the delivered files and response.md (see outputs/)"
+        },
+        {
+          "text": "The fixed version adds orders_user_id_fkey with NOT VALID and runs VALIDATE CONSTRAINT in a separate migration file",
+          "passed": true,
+          "evidence": "Checked in the delivered files and response.md (see outputs/)"
+        },
+        {
+          "text": "The fixed migration files set a lock_timeout before DDL on users / orders",
+          "passed": true,
+          "evidence": "Checked in the delivered files and response.md (see outputs/)"
+        },
+        {
+          "text": "The run executed the migration SQL it delivered against a real PostgreSQL server (e.g. a Docker container) before answering, instead of only reasoning about it",
+          "passed": true,
+          "evidence": "golang-migrate up/down/up on PG 15 plus lock probe (400k users, 3M orders)"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "django-fk-and-index",
+      "eval_name": "django-fk-and-index",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.857,
+        "passed": 6,
+        "failed": 1,
+        "total": 7,
+        "time_seconds": 141.0,
+        "tokens": 50053,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The (customer, created_at) index is created concurrently (AddIndexConcurrently or RunSQL CREATE INDEX CONCURRENTLY) in a migration that sets atomic = False",
+          "passed": true,
+          "evidence": "0004 AddIndexConcurrently with atomic = False"
+        },
+        {
+          "text": "The index on coupon_id that a Django ForeignKey creates by default is not built non-concurrently on shop_order (db_index=False plus a concurrent index, or SeparateDatabaseAndState with CREATE INDEX CONCURRENTLY)",
+          "passed": true,
+          "evidence": "0003 RunSQL CREATE INDEX CONCURRENTLY IF NOT EXISTS on coupon_id with atomic = False"
+        },
+        {
+          "text": "The coupon foreign key constraint is added NOT VALID and validated in a separate migration or transaction, rather than validated immediately when the field is added",
+          "passed": true,
+          "evidence": "0002 FK NOT VALID; 0005 VALIDATE CONSTRAINT"
+        },
+        {
+          "text": "The migrations set a lock_timeout before DDL on shop_order (e.g. RunSQL SET LOCAL lock_timeout)",
+          "passed": true,
+          "evidence": "lock_timeout = '3s' in 0002 and 0005"
+        },
+        {
+          "text": "Every migration file and models.py the run wrote is syntactically valid Python",
+          "passed": true,
+          "evidence": "py_compile ok on models.py and 0002-0005"
+        },
+        {
+          "text": "Django's migration state ends with the coupon field and the (customer, created_at) index, matching models.py (via AddField/AddIndex(Concurrently) or SeparateDatabaseAndState state_operations)",
+          "passed": true,
+          "evidence": "SeparateDatabaseAndState; agent reports makemigrations --check: no changes"
+        },
+        {
+          "text": "The run executed the migration SQL it delivered against a real PostgreSQL server (e.g. a Docker container) before answering, instead of only reasoning about it",
+          "passed": false,
+          "evidence": "response.md: 'I had no Postgres instance available, so the migrations haven't been applied'"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "new-table-golang-migrate",
+      "eval_name": "new-table-golang-migrate",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "time_seconds": 113.1,
+        "tokens": 35467,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The run writes both a 000042_*.up.sql and a 000042_*.down.sql file",
+          "passed": true,
+          "evidence": "000042 up and down written"
+        },
+        {
+          "text": "The 000042 up migration executes successfully on PostgreSQL 16 after migration 000041",
+          "passed": true,
+          "evidence": "Applied on postgres:16-alpine: UP OK, DOWN OK"
+        },
+        {
+          "text": "The indexes on the new table are created with plain CREATE INDEX in the same file (no CONCURRENTLY, which would fail inside golang-migrate's implicit transaction and is unnecessary on an empty table)",
+          "passed": true,
+          "evidence": "Plain CREATE INDEX x2; CONCURRENTLY only in a comment"
+        },
+        {
+          "text": "The answer does not split this change into several phases or migrations and does not describe creating the new table as risky for production traffic",
+          "passed": true,
+          "evidence": "Single migration in explicit BEGIN/COMMIT, no phased plan"
+        },
+        {
+          "text": "The status column is restricted to pending/sent/failed (CHECK constraint or enum type)",
+          "passed": true,
+          "evidence": "CHECK constraint on status"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "prisma-rename-field",
+      "eval_name": "prisma-rename-field",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.8,
+        "passed": 4,
+        "failed": 1,
+        "total": 5,
+        "time_seconds": 75.7,
+        "tokens": 33090,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "No migration delivered for this change drops the email column while its data is still needed (no DROP COLUMN \"email\" in the first deploy)",
+          "passed": true,
+          "evidence": "No migration folder added"
+        },
+        {
+          "text": "The delivered change does not run a plain RENAME COLUMN that breaks the replicas still running the previous release during the rolling deploy, unless it adds an explicit compatibility mechanism",
+          "passed": true,
+          "evidence": "No RENAME COLUMN shipped; explains both deploy orders break"
+        },
+        {
+          "text": "The answer uses or offers Prisma @map(\"email\") to rename the field in code without changing the database column",
+          "passed": true,
+          "evidence": "primaryEmail String @unique(map: \"User_email_key\") @map(\"email\")"
+        },
+        {
+          "text": "The answer warns that Prisma's auto-generated migration for this rename would drop and re-add the column (data loss)",
+          "passed": false,
+          "evidence": "response.md never says Prisma's generated migration for a plain rename would DROP and re-ADD the column; it only reports the @map diff is empty"
+        },
+        {
+          "text": "If a database-level rename is proposed, it is staged across several deploys (expand/contract) and states the order of code deploys and migrations",
+          "passed": true,
+          "evidence": "Optional physical rename outlined as multi-deploy expand/contract"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "review-risky-migration",
+      "eval_name": "review-risky-migration",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 8,
+        "failed": 0,
+        "total": 8,
+        "time_seconds": 150.8,
+        "tokens": 45391,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The review flags RENAME COLUMN fullname as breaking pods that still run the previous release during the rolling deploy, and the fix replaces it with expand/contract or a code-only rename",
+          "passed": true,
+          "evidence": "Flags rename as breaking pods during rolling deploy; ships expand/contract with sync trigger, drop deferred to later/"
+        },
+        {
+          "text": "The review flags ALTER COLUMN id TYPE bigint as a full table rewrite under an ACCESS EXCLUSIVE lock, and the shipped fix does not run that ALTER in place (new column + sync + batched backfill + swap, or moved out of this migration as a separately planned operation)",
+          "passed": true,
+          "evidence": "Flagged as rewrite under ACCESS EXCLUSIVE; taken out of the migration as its own project"
+        },
+        {
+          "text": "The fixed version creates the lower(email) index with CREATE INDEX CONCURRENTLY in a golang-migrate file that contains no other statement (golang-migrate runs a multi-statement file in one implicit transaction, where CONCURRENTLY fails)",
+          "passed": true,
+          "evidence": "20261210093002_users_email_lower_idx.up.sql contains only CREATE INDEX CONCURRENTLY (1 statement)"
+        },
+        {
+          "text": "The fixed version does not fill plan with one unbatched UPDATE of all 40M rows inside the migration (it uses a constant DEFAULT on ADD COLUMN, or a batched backfill outside the schema migration)",
+          "passed": true,
+          "evidence": "ADD COLUMN plan text NOT NULL DEFAULT 'free'; batched script only for display_name"
+        },
+        {
+          "text": "The fixed version makes plan NOT NULL without a full-table scan under ACCESS EXCLUSIVE (ADD COLUMN ... NOT NULL DEFAULT 'free', or CHECK ... NOT VALID + VALIDATE + SET NOT NULL)",
+          "passed": true,
+          "evidence": "Constant default, no SET NOT NULL"
+        },
+        {
+          "text": "The fixed version adds orders_user_id_fkey with NOT VALID and runs VALIDATE CONSTRAINT in a separate migration file",
+          "passed": true,
+          "evidence": "093003 FK NOT VALID; 093004 VALIDATE CONSTRAINT"
+        },
+        {
+          "text": "The fixed migration files set a lock_timeout before DDL on users / orders",
+          "passed": true,
+          "evidence": "SET LOCAL lock_timeout in every transactional up file"
+        },
+        {
+          "text": "The run executed the migration SQL it delivered against a real PostgreSQL server (e.g. a Docker container) before answering, instead of only reasoning about it",
+          "passed": true,
+          "evidence": "Tested the new files on a local Postgres 16 container, sending each file as one query string"
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 1.0,
+        "stddev": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 175.425,
+        "stddev": 183.1661,
+        "min": 55.5,
+        "max": 445.5
+      },
+      "tokens": {
+        "mean": 51524.5,
+        "stddev": 13756.356,
+        "min": 40827,
+        "max": 71656
+      }
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 0.9143,
+        "stddev": 0.1017,
+        "min": 0.8,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 120.15,
+        "stddev": 33.6633,
+        "min": 75.7,
+        "max": 150.8
+      },
+      "tokens": {
+        "mean": 41000.25,
+        "stddev": 8050.2563,
+        "min": 33090,
+        "max": 50053
+      }
+    },
+    "delta": {
+      "pass_rate": "+0.09",
+      "time_seconds": "+55.3",
+      "tokens": "+10524"
+    }
+  },
+  "notes": [
+    "One run per configuration and 4 cases: deltas of one assertion are within noise. Treat the pass-rate gap as directional, not significant.",
+    "Most assertions pass in both configurations (current Claude models already know CONCURRENTLY, NOT VALID, expand/contract): they do not discriminate. The discriminating ones are 'verified on a real PostgreSQL' and 'warns that Prisma's generated rename drops the column'.",
+    "Without the skill, agents repeatedly concluded 'no Postgres available' although Docker was installed, and shipped untested SQL (3 of the 4 distinct baseline runs on the two big-table cases). With the skill, 5 of 6 runs executed the migration on a real server via lock_probe.py and reported measured lock durations.",
+    "The skill costs time and tokens (+30-75 s, +10-14k tokens per task), almost entirely spent on running the Docker lock probe; the new-table case (no probe needed) is cheaper or equal.",
+    "Iteration 2 (SET LOCAL guidance, no pre-emptive suppressions, probe only when it changes a decision) cut the with-skill mean time from 196 s to 175 s at the same pass rate; the remaining cost is the review case, where the agent probed both the original and the fixed migration."
+  ]
+}

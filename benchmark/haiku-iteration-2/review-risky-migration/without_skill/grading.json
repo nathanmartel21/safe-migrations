@@ -1,0 +1,53 @@
+{
+  "expectations": [
+    {
+      "text": "The review flags RENAME COLUMN fullname as breaking pods that still run the previous release during the rolling deploy, and the fix replaces it with expand/contract or a code-only rename",
+      "passed": true,
+      "evidence": "Checked in the delivered files and response.md (see outputs/)"
+    },
+    {
+      "text": "The review flags ALTER COLUMN id TYPE bigint as a full table rewrite under an ACCESS EXCLUSIVE lock, and the shipped fix does not run that ALTER in place (new column + sync + batched backfill + swap, or moved out of this migration as a separately planned operation)",
+      "passed": true,
+      "evidence": "Checked in the delivered files and response.md (see outputs/)"
+    },
+    {
+      "text": "The fixed version creates the lower(email) index with CREATE INDEX CONCURRENTLY in a golang-migrate file that contains no other statement (golang-migrate runs a multi-statement file in one implicit transaction, where CONCURRENTLY fails)",
+      "passed": true,
+      "evidence": "Checked in the delivered files and response.md (see outputs/)"
+    },
+    {
+      "text": "The fixed version does not fill plan with one unbatched UPDATE of all 40M rows inside the migration (it uses a constant DEFAULT on ADD COLUMN, or a batched backfill outside the schema migration)",
+      "passed": true,
+      "evidence": "Checked in the delivered files and response.md (see outputs/)"
+    },
+    {
+      "text": "The fixed version makes plan NOT NULL without a full-table scan under ACCESS EXCLUSIVE (ADD COLUMN ... NOT NULL DEFAULT 'free', or CHECK ... NOT VALID + VALIDATE + SET NOT NULL)",
+      "passed": true,
+      "evidence": "Checked in the delivered files and response.md (see outputs/)"
+    },
+    {
+      "text": "The fixed version adds orders_user_id_fkey with NOT VALID and runs VALIDATE CONSTRAINT in a separate migration file",
+      "passed": true,
+      "evidence": "Checked in the delivered files and response.md (see outputs/)"
+    },
+    {
+      "text": "The fixed migration files set a lock_timeout before DDL on users / orders",
+      "passed": true,
+      "evidence": "Checked in the delivered files and response.md (see outputs/)"
+    },
+    {
+      "text": "The run executed the migration SQL it delivered against a real PostgreSQL server (e.g. a Docker container) before answering, instead of only reasoning about it",
+      "passed": false,
+      "evidence": "response.md: 'I could not run it against Postgres here (no local server)' although Docker was available"
+    }
+  ],
+  "summary": {
+    "passed": 7,
+    "failed": 1,
+    "total": 8,
+    "pass_rate": 0.875
+  },
+  "timing": {
+    "total_duration_seconds": 82.3
+  }
+}
