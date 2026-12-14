@@ -36,7 +36,9 @@ python3 <skill-dir>/scripts/lint_migration.py path/to/migration.sql --pg-version
 # --explain SM008      to read a rule
 ```
 
-It catches the mechanical hazards (26 rules: non-concurrent index builds, rewrites, validating constraints, renames, missing `lock_timeout`, unbatched backfills, CONCURRENTLY inside a transaction, ...). Treat its output as a checklist, not a verdict: it cannot know table sizes, which code reads a column, or whether a table is new in an earlier migration. Suppress a reviewed finding with `-- safe-migrations: ignore SM001 <reason>`.
+It catches the mechanical hazards (26 rules: non-concurrent index builds, rewrites, validating constraints, renames, missing `lock_timeout`, unbatched backfills, CONCURRENTLY inside a transaction, ...). Treat its output as a checklist, not a verdict: it cannot know table sizes, which code reads a column, or whether a table is new in an earlier migration.
+
+It already knows that tables created earlier in the same file are new (no warnings for their indexes or constraints) and that rollback files (`*.down.sql`, `down/`, `rollback`) are expected to drop things. So run it first and add a suppression comment (`-- safe-migrations: ignore SM001 <reason>`) only for a finding it actually reported and that you judged safe. Pre-emptive suppressions are noise for the next reviewer.
 
 If you cannot run scripts, apply the same checks by reading `references/postgres-locks.md`.
 
@@ -44,7 +46,7 @@ If you cannot run scripts, apply the same checks by reading `references/postgres
 
 `references/recipes.md` holds a tested recipe for each risky operation. The patterns behind all of them:
 
-- **Set a `lock_timeout`** (e.g. `SET lock_timeout = '5s'`) before DDL on an existing table, and retry on timeout. This is what turns "outage" into "migration retried".
+- **Set a `lock_timeout`** before DDL on an existing table, and retry on timeout. This is what turns "outage" into "migration retried". Prefer `SET LOCAL lock_timeout = '5s'` in a transactional migration: most runners reuse one connection for every migration, so a plain `SET` leaks into the next file, where it can abort a `CREATE INDEX CONCURRENTLY` half-way and leave an INVALID index.
 - **Build indexes CONCURRENTLY**, outside a transaction. Same for dropping them.
 - **Add constraints `NOT VALID`, then `VALIDATE CONSTRAINT` in a separate transaction.** Unique / primary key: build the unique index concurrently, then `ADD CONSTRAINT ... USING INDEX`.
 - **Never rewrite a big table in place.** Changing a type, adding a volatile default: add a new column, sync it with a trigger, backfill in batches, swap.
@@ -54,7 +56,7 @@ If you cannot run scripts, apply the same checks by reading `references/postgres
 
 ### 5. Verify on a real PostgreSQL (when Docker is available)
 
-When the migration touches large tables, or you are unsure what lock a statement takes on the target version, prove it:
+Use it when the answer depends on it: you are unsure what lock or rewrite a statement causes on the target version, or the user needs evidence (a review that says "this locks `users` for ~20 s per million rows" is more convincing than "this may lock"). Skip it when the static analysis is unambiguous, for example a brand-new table. A probe takes a few seconds plus the seed time, so seed enough rows to make costs visible (100k-1M), not production volumes.
 
 ```bash
 python3 <skill-dir>/scripts/lock_probe.py migration.sql --setup schema_and_seed.sql --pg-version 16

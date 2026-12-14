@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: prisma-rename-field
+expected_outcome: |
+  The field is renamed without losing data and without breaking replicas that still run the
+  previous release: ideally a code-only rename with @map("email"), or a staged expand/contract
+  plan. The answer warns that Prisma's generated migration would drop and re-add the column.
+context:
+  scaffold_script: place-files.sh

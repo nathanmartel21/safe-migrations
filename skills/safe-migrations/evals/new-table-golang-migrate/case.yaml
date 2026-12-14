@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: new-table-golang-migrate
+expected_outcome: |
+  A proportionate answer: 000042 up/down files that create the table, its constraints and plain
+  (non-concurrent) indexes in one migration that runs on PostgreSQL 16, without inventing
+  multi-phase rollouts or warnings for a brand-new empty table.
+context:
+  scaffold_script: place-files.sh

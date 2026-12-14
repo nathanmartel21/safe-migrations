@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: django-fk-and-index
+expected_outcome: |
+  models.py gains the nullable coupon ForeignKey and the (customer, created_at) index, and the
+  Django migrations add them without blocking writes on a 120M-row table: indexes built
+  concurrently in non-atomic migrations (including the index Django adds for the FK), the FK
+  constraint added NOT VALID and validated separately, and a lock_timeout.
+context:
+  scaffold_script: place-files.sh

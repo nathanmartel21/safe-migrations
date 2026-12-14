@@ -26,11 +26,13 @@ Each recipe gives the unsafe version, then the safe one, split into **migrations
 Every migration that touches an existing table starts with:
 
 ```sql
-SET lock_timeout = '5s';        -- give up instead of queueing everyone behind us
-SET statement_timeout = '15min'; -- optional: cap a statement that turns out to be slow
+SET LOCAL lock_timeout = '5s';         -- give up instead of queueing everyone behind us
+SET LOCAL statement_timeout = '15min'; -- optional: cap a statement that turns out to be slow
 ```
 
-Use `SET LOCAL` inside an explicit transaction to scope it. Pick the timeout from your latency budget: 2-5 s on a busy OLTP table, more on a quiet one.
+Prefer `SET LOCAL lock_timeout = '5s'` whenever the migration runs in a transaction (explicit `BEGIN`, or a runner that wraps the file): it ends with the transaction. Migration runners usually reuse **one connection** for every pending migration, so a plain `SET` leaks into the following files. A leaked `lock_timeout` applies to a later `CREATE INDEX CONCURRENTLY` too, which can then abort half-way and leave an INVALID index. In a non-transactional file (the one holding `CONCURRENTLY`), either set nothing or `RESET lock_timeout` at the end.
+
+Pick the timeout from your latency budget: 2-5 s on a busy OLTP table, more on a quiet one. The recipes below write `SET lock_timeout` for brevity: use `SET LOCAL` when your runner wraps the file in a transaction (a `SET LOCAL` outside a transaction does nothing).
 
 A lock timeout makes the migration **fail** instead of freezing the table, so it needs a retry. Retry only migrations that are transactional (all-or-nothing) or idempotent (`IF NOT EXISTS`, ...):
 

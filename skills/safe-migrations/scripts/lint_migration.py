@@ -472,8 +472,15 @@ ADD_NON_COLUMN = re.compile(r"^ADD\s+(CONSTRAINT|PRIMARY|UNIQUE|CHECK|FOREIGN|EX
 COL_CONSTRAINT_KW = r"(?:CONSTRAINT|NOT\s+NULL|NULL|CHECK|DEFAULT|GENERATED|UNIQUE|PRIMARY\s+KEY|REFERENCES|COLLATE)"
 
 
+DOWN_FILE = re.compile(r"(^|[/\\._-])(down|rollback|revert)([/\\._-]|$)", re.I)
+
+
 def lint_sql(sql: str, filename: str = "<stdin>", pg_version: int = 16,
-             transaction: str = "wrapped") -> List[Finding]:
+             transaction: str = "wrapped", down: Optional[bool] = None) -> List[Finding]:
+    """down: the file is a rollback (auto-detected from names like *.down.sql):
+    dropping what the up migration created is expected there, so SM016/SM017 are skipped."""
+    if down is None:
+        down = bool(DOWN_FILE.search(filename))
     stmts = split_statements(sql)
     explicit = any(RE_BEGIN.match(s.clean) for s in stmts)
     if NO_TX.search(sql):
@@ -494,6 +501,8 @@ def lint_sql(sql: str, filename: str = "<stdin>", pg_version: int = 16,
 
         def report(rule: str, table: Optional[str], extra: str = "", severity: Optional[str] = None):
             if suppress_all or rule in suppressed:
+                return
+            if down and rule in ("SM016", "SM017"):
                 return
             r = RULES[rule]
             msg = r["why"] + (f" {extra}" if extra else "")

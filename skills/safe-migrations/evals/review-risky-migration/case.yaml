@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: review-risky-migration
+expected_outcome: |
+  The review flags every production hazard in the migration (column rename during a rolling
+  deploy, int-to-bigint rewrite, non-concurrent index, unbatched backfill, SET NOT NULL scan,
+  immediately validated foreign key, no lock_timeout) and delivers a corrected set of
+  golang-migrate files that can ship without blocking traffic.
+context:
+  scaffold_script: place-files.sh
