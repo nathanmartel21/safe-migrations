@@ -1,0 +1,37 @@
+name: safe-migrations lint
+description: Fail the build when a PostgreSQL migration would lock or break production (26 rules, zero dependencies).
+branding:
+  icon: shield
+  color: green
+inputs:
+  paths:
+    description: Space-separated globs of SQL migration files to check (only files changed in the PR are checked when 'changed-only' is true).
+    required: true
+  pg-version:
+    description: Target PostgreSQL major version.
+    default: "16"
+  transaction:
+    description: "'wrapped' if your runner executes each file in a transaction (Rails, Django, Flyway, Prisma, golang-migrate...), 'none' otherwise."
+    default: wrapped
+  strict:
+    description: Fail on warnings too.
+    default: "false"
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        SM_PATHS: ${{ inputs.paths }}
+        SM_PG: ${{ inputs.pg-version }}
+        SM_TX: ${{ inputs.transaction }}
+        SM_STRICT: ${{ inputs.strict }}
+      run: |
+        shopt -s globstar nullglob
+        files=()
+        for g in $SM_PATHS; do files+=($g); done
+        if [ ${#files[@]} -eq 0 ]; then echo "no SQL files matched: $SM_PATHS"; exit 0; fi
+        args=(--pg-version "$SM_PG" --transaction "$SM_TX" --format github)
+        [ "$SM_STRICT" = "true" ] && args+=(--strict)
+        python3 "${{ github.action_path }}/skills/safe-migrations/scripts/lint_migration.py" "${args[@]}" "${files[@]}" && status=0 || status=$?
+        python3 "${{ github.action_path }}/skills/safe-migrations/scripts/lint_migration.py" --pg-version "$SM_PG" --transaction "$SM_TX" "${files[@]}" >> "$GITHUB_STEP_SUMMARY" || true
+        exit $status

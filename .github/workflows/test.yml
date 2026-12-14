@@ -1,0 +1,51 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.9", "3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m unittest tests.test_lint -v
+
+  postgres:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        pg: ["12", "14", "16", "17"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: docker pull postgres:${{ matrix.pg }}-alpine
+      - run: python -m unittest tests.test_postgres -v
+        env:
+          SAFE_MIGRATIONS_PG_VERSIONS: ${{ matrix.pg }}
+
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: The action passes on safe SQL
+        uses: ./
+        with:
+          paths: tests/fixtures/safe/*.sql
+      - name: The action fails on unsafe SQL
+        id: unsafe
+        continue-on-error: true
+        uses: ./
+        with:
+          paths: tests/fixtures/unsafe/*.sql
+      - if: steps.unsafe.outcome != 'failure'
+        run: echo "the action should have failed on unsafe SQL" && exit 1

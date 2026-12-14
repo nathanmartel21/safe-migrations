@@ -1,0 +1,10 @@
+BEGIN;
+ALTER TABLE users RENAME COLUMN fullname TO display_name;
+ALTER TABLE users ALTER COLUMN id TYPE bigint;
+CREATE INDEX idx_users_email_lower ON users (lower(email));
+ALTER TABLE users ADD COLUMN plan text;
+UPDATE users SET plan = 'free';
+ALTER TABLE users ALTER COLUMN plan SET NOT NULL;
+ALTER TABLE orders ADD CONSTRAINT orders_user_fk FOREIGN KEY (user_id) REFERENCES users(id);
+ALTER TABLE orders ADD COLUMN token uuid DEFAULT gen_random_uuid(), ADD COLUMN n int NOT NULL;
+COMMIT;
